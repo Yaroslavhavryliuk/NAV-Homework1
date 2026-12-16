@@ -1,14 +1,47 @@
+import csv
 import nmea_parser
+import coordinates
+
+
+def write_to_csv(csv_name, csv_header, csv_data):
+    with open(csv_name, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=csv_header)
+        writer.writeheader()
+        writer.writerows(csv_data)
+
+def parse_file(infile, outfile):
+    file = open(infile, "r")
+    csv_header = ["line", "result", "reason", "time", "lattitude", "longitude", "quality", "sattelite number", "HDOP"]
+    csv_data = []
+    line_num = 0
+    for line in file:
+        line_num += 1
+        correct_sum = nmea_parser.checksum(line)
+        time = nmea_parser.get_time(line)
+        coords = nmea_parser.get_coordinates(line)
+        coords = coordinates.transform_coord(coords)
+        lat = coords[0]
+        long = coords[1]
+        quality = nmea_parser.get_quality(line)
+        sat_num = nmea_parser.get_sat_num(line)
+        hdop = nmea_parser.get_HDOP(line)
+        result = "Correct"
+        reason = ""
+        if not correct_sum:
+            result = 'Fail'
+            reason = "Incorrect checksum"
+        if not quality:
+            result = 'Fail'
+            reason = "Quality is 0"
+        csv_data.append({"line": line_num, "result": result, "reason": reason, "time": time, "lattitude": lat,
+                         "longitude": long, "quality": quality, "sattelite number": sat_num, "HDOP": hdop})
+
+    write_to_csv(outfile, csv_header, csv_data)
+    file.close()
 
 def main():
-    file = open("gnss_log.txt", "r")
-    for line in file:
-        correct_sum = nmea_parser.checksum(line)
-        datatime = nmea_parser.get_time(line)
-        coords = nmea_parser.get_coordinates(line)
-        sat_num = nmea_parser.get_sat_num(line)
-        print(sat_num)
-    file.close()
+    parse_file("gnss_log.txt", "gnss_result.csv")
+    return 0
 
 
 if __name__ == "__main__":
