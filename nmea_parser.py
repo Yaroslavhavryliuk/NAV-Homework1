@@ -28,9 +28,22 @@ def get_time(line):
 def get_coordinates(line):
     lat = float(line.split(',')[2])
     lat_dir = line.split(',')[3]
-    long = float(line.split(',')[4])
-    long_dir = line.split(',')[5]
-    return [lat, lat_dir, long, long_dir]
+    lon = float(line.split(',')[4])
+    lon_dir = line.split(',')[5]
+    lat_int = int(lat // 100)
+    lat_fract = lat % 100
+    lat_fract = lat_fract / 60
+    lattitude = lat_int + lat_fract
+    if lat_dir == 'S':
+        lattitude *= -1
+    lon_int = int(lon // 100)
+    lon_fract = lon % 100
+    lon_fract = lon_fract / 60
+    lonitude = lon_int + lon_fract
+    if lon_dir == 'W':
+        lonitude *= -1
+    return [lattitude, lonitude]
+
 
 def get_quality(line):
     qual = int(line.split(',')[6])

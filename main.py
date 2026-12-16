@@ -19,9 +19,8 @@ def parse_file(infile, outfile):
         correct_sum = nmea_parser.checksum(line)
         time = nmea_parser.get_time(line)
         coords = nmea_parser.get_coordinates(line)
-        coords = coordinates.transform_coord(coords)
         lat = coords[0]
-        long = coords[1]
+        lon = coords[1]
         quality = nmea_parser.get_quality(line)
         sat_num = nmea_parser.get_sat_num(line)
         hdop = nmea_parser.get_HDOP(line)
@@ -34,13 +33,31 @@ def parse_file(infile, outfile):
             result = 'Fail'
             reason = "Quality is 0"
         csv_data.append({"line": line_num, "result": result, "reason": reason, "time": time, "lattitude": lat,
-                         "longitude": long, "quality": quality, "sattelite number": sat_num, "HDOP": hdop})
+                         "longitude": lon, "quality": quality, "sattelite number": sat_num, "HDOP": hdop})
 
     write_to_csv(outfile, csv_header, csv_data)
     file.close()
 
+def build_plot_from_csv(csv_name):
+    records = []
+    with open(csv_name, "r", newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            result = row["result"]
+            if result == "Fail":
+                continue
+            time = row["time"]
+            lat = float(row["lattitude"])
+            lon = float(row["longitude"])
+            north, east = coordinates.transform_coords(lat, lon)
+            
+
+
+
+
 def main():
-    parse_file("gnss_log.txt", "gnss_result.csv")
+    #parse_file("gnss_log.txt", "gnss_result.csv")
+    build_plot_from_csv("gnss_result.csv")
     return 0
 
 
