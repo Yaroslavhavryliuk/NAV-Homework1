@@ -1,6 +1,6 @@
 import csv
 import nmea_parser
-import coordinates
+import transforms
 
 
 def write_to_csv(csv_name, csv_header, csv_data):
@@ -38,26 +38,32 @@ def parse_file(infile, outfile):
     write_to_csv(outfile, csv_header, csv_data)
     file.close()
 
-def build_plot_from_csv(csv_name):
+def parse_csv(csv_name):
     records = []
     with open(csv_name, "r", newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
+        start_time = 0
         for row in reader:
             result = row["result"]
             if result == "Fail":
                 continue
             time = row["time"]
+            if not start_time:
+                start_time = time
+            seconds = transforms.transform_time(start_time, time)
             lat = float(row["lattitude"])
             lon = float(row["longitude"])
-            north, east = coordinates.transform_coords(lat, lon)
-            
+            north, east = transforms.transform_coords(lat, lon)
+            records.append({"time": seconds, "north": north, "east": east})
+    return records
+
 
 
 
 
 def main():
     #parse_file("gnss_log.txt", "gnss_result.csv")
-    build_plot_from_csv("gnss_result.csv")
+    parse_csv("gnss_result.csv")
     return 0
 
 
