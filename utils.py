@@ -8,7 +8,7 @@ def transform_coords(lat, lon):
     east = (lon - lon0) * 111320 * cos(radians(lat0))
     return north, east
 
-def transform_time(start_time, time):
+def time_from_start(start_time, time):
     fmt = "%H:%M:%S"
     s_t = datetime.strptime(start_time, fmt)
     t = datetime.strptime(time, fmt)

@@ -1,6 +1,7 @@
 import csv
 import nmea_parser
-import transforms
+import utils
+import visualization
 
 
 def write_to_csv(csv_name, csv_header, csv_data):
@@ -39,23 +40,31 @@ def parse_file(infile, outfile):
     file.close()
 
 def parse_csv(csv_name):
-    records = []
+    plot_data = {}
+    plot_data["line_num"] = []
+    plot_data["time"] = []
+    plot_data["north"] = []
+    plot_data["east"] = []
     with open(csv_name, "r", newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         start_time = 0
         for row in reader:
+            line_num = row["line"]
             result = row["result"]
             if result == "Fail":
                 continue
             time = row["time"]
             if not start_time:
                 start_time = time
-            seconds = transforms.transform_time(start_time, time)
+            seconds = utils.time_from_start(start_time, time)
             lat = float(row["lattitude"])
             lon = float(row["longitude"])
-            north, east = transforms.transform_coords(lat, lon)
-            records.append({"time": seconds, "north": north, "east": east})
-    return records
+            north, east = utils.transform_coords(lat, lon)
+            plot_data["line_num"].append(line_num)
+            plot_data["time"].append(seconds)
+            plot_data["north"].append(north)
+            plot_data["east"].append(east)
+    return plot_data
 
 
 
@@ -63,7 +72,9 @@ def parse_csv(csv_name):
 
 def main():
     #parse_file("gnss_log.txt", "gnss_result.csv")
-    parse_csv("gnss_result.csv")
+    plot_data = parse_csv("gnss_result.csv")
+    print(plot_data)
+    visualization.build_plot(plot_data)
     return 0
 
 
