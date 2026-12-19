@@ -41,7 +41,6 @@ def parse_file(infile, outfile):
 
 def parse_csv(csv_name):
     plot_data = {}
-    plot_data["line_num"] = []
     plot_data["time"] = []
     plot_data["north"] = []
     plot_data["east"] = []
@@ -49,7 +48,6 @@ def parse_csv(csv_name):
         reader = csv.DictReader(f)
         start_time = 0
         for row in reader:
-            line_num = row["line"]
             result = row["result"]
             if result == "Fail":
                 continue
@@ -60,21 +58,26 @@ def parse_csv(csv_name):
             lat = float(row["lattitude"])
             lon = float(row["longitude"])
             north, east = utils.transform_coords(lat, lon)
-            plot_data["line_num"].append(line_num)
             plot_data["time"].append(seconds)
             plot_data["north"].append(north)
             plot_data["east"].append(east)
     return plot_data
 
-
+def print_result(plot_analyze):
+    print("Suspicious points:")
+    print(plot_analyze["suspicious_points"])
+    print("Suspicious intervals:")
+    print(plot_analyze["suspicious_intervals"])
+    print("Gaps:")
+    print(plot_analyze["gaps"])
 
 
 
 def main():
-    #parse_file("gnss_log.txt", "gnss_result.csv")
+    parse_file("gnss_log.txt", "gnss_result.csv")
     plot_data = parse_csv("gnss_result.csv")
-    print(plot_data)
-    visualization.build_plot(plot_data)
+    plot_analyze = visualization.build_plot(plot_data)
+    print_result(plot_analyze)
     return 0
 
 
