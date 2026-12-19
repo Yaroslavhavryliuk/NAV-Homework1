@@ -120,6 +120,8 @@ def build_plot(plot_data, show=True):
     if show:
         plt.show()
 
+    fig.savefig("plot.png")
+
     return {
         "suspicious_points": sorted(bad_idx),
         "suspicious_intervals": [(i, j, s) for i, j, k, s in intervals if k == "suspicious"],
